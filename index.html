@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b8221e">
-<title>相机罗盘</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;700&display=swap">
+<title>相機羅盤</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:#140c0b;color:#fff;font:16px/1.5 "Noto Sans SC","PingFang SC",system-ui,sans-serif;overflow:hidden}
+body{background:#140c0b;color:#fff;font:16px/1.5 "Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#5e1311,#140c0b 70%)}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #dial{position:absolute;left:50%;top:46%;width:min(88vw,62vh);transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 4px 18px rgba(0,0,0,.5))}
 header{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:linear-gradient(#000c,#0000);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:center}
-header b{display:block;font:900 clamp(30px,9vw,44px)/1.05 "Noto Serif SC",serif}
+header b{display:block;font:900 clamp(30px,9vw,44px)/1.05 "Noto Serif TC",serif}
 header small{color:#ffd6d0;font-size:14px}
 #msg{position:absolute;left:16px;right:16px;top:calc(max(12px,env(safe-area-inset-top)) + 96px);text-align:center;font-size:15px;color:#ffe9e5;text-shadow:0 1px 3px #000}
 footer{position:absolute;left:0;right:0;bottom:0;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000d);display:flex;flex-direction:column;gap:10px}
@@ -39,17 +39,17 @@ input[type=range]{width:160px;accent-color:#b8221e}
  <video id="cam" playsinline muted autoplay></video>
  <svg id="dial" viewBox="-210 -210 420 420" aria-hidden="true"></svg>
  <header>
-  <div><small>向（镜头／手机顶端朝向）</small><b id="xiang">—</b><small id="xiang2">按下方「开始」</small></div>
-  <div><small>坐（背后）</small><b id="zuo">—</b><small id="zuo2"></small></div>
+  <div><small>向（鏡頭／手機頂端朝向）</small><b id="xiang">—</b><small id="xiang2">按下方「開始」</small></div>
+  <div><small>坐（背後）</small><b id="zuo">—</b><small id="zuo2"></small></div>
  </header>
- <div id="msg">手机直立对着要量的方向（大门往外看），或平放让顶端对准方向。</div>
+ <div id="msg">手機直立對著要量的方向（大門往外看），或平放讓頂端對準方向。</div>
  <footer>
   <div id="gal" aria-label="已拍照片"></div>
   <div class="row">
-   <button class="pri" id="start" type="button">开始（相机＋方位感应）</button>
-   <button id="lock" type="button" hidden>锁定读数</button>
-   <button id="shot" type="button" hidden aria-label="拍照并记下方位"></button>
-   <a class="btn" id="back" hidden href="#">带回命理 App</a>
+   <button class="pri" id="start" type="button">開始（相機＋方位感應）</button>
+   <button id="lock" type="button" hidden>鎖定讀數</button>
+   <button id="shot" type="button" hidden aria-label="拍照並記下方位"></button>
+   <a class="btn" id="back" hidden href="#">帶回命理 App</a>
   </div>
   <div class="row"><label>偏差校正 <input type="range" id="off" min="-30" max="30" step="1" value="0"> <span id="offv">0°</span></label></div>
  </footer>
@@ -60,10 +60,10 @@ input[type=range]{width:160px;accent-color:#b8221e}
 const APP='https://claude.ai/artifact/1xmuJWZzLTyDdpfp1MXtjR';
 const $=s=>document.querySelector(s);
 const MTN=['子','癸','丑','艮','寅','甲','卯','乙','辰','巽','巳','丙','午','丁','未','坤','申','庚','酉','辛','戌','乾','亥','壬'];
-const DIR8=['北','东北','东','东南','南','西南','西','西北'],TRI=['坎','艮','震','巽','离','坤','兑','乾'],SYM=['☵','☶','☳','☴','☲','☷','☱','☰'];
+const DIR8=['北','東北','東','東南','南','西南','西','西北'],TRI=['坎','艮','震','巽','離','坤','兌','乾'],SYM=['☵','☶','☳','☴','☲','☷','☱','☰'];
 const norm=h=>((h%360)+360)%360,d8=h=>Math.round(norm(h)/45)%8,mt=h=>MTN[Math.round(norm(h)/15)%24];
 const pt=(r,a)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
-const tx=(r,a,s,z,f,w)=>{const[x,y]=pt(r,a);return`<text x="${x}" y="${y}" font-size="${z}" fill="${f}" font-weight="${w||900}" text-anchor="middle" dominant-baseline="central" transform="rotate(${a} ${x} ${y})" font-family="Noto Serif SC,serif">${s}</text>`};
+const tx=(r,a,s,z,f,w)=>{const[x,y]=pt(r,a);return`<text x="${x}" y="${y}" font-size="${z}" fill="${f}" font-weight="${w||900}" text-anchor="middle" dominant-baseline="central" transform="rotate(${a} ${x} ${y})" font-family="Noto Serif TC,serif">${s}</text>`};
 {let g=`<circle r="198" fill="rgba(251,247,238,.82)" stroke="#2a1a12" stroke-width="6"/>`;
  for(let i=0;i<360;i+=5){const L=i%15==0,[a,b]=pt(195,i),[c,d]=pt(L?181:188,i);g+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#1b1513" stroke-width="${L?1.8:.9}"/>`}
  for(let i=0;i<360;i+=30)g+=tx(171,i,i,10,'#5a4b44',700);
@@ -77,11 +77,11 @@ let OFF=0;try{OFF=+localStorage.getItem('cc_off')||0}catch(e){}
 $('#off').value=OFF;$('#offv').textContent=OFF+'°';
 $('#off').addEventListener('input',e=>{OFF=+e.target.value;$('#offv').textContent=OFF+'°';try{localStorage.setItem('cc_off',OFF)}catch(err){}});
 function heading(e){
- if(typeof e.webkitCompassHeading=='number'){acc=e.webkitCompassAccuracy;mode='iOS 罗盘';return e.webkitCompassHeading}
+ if(typeof e.webkitCompassHeading=='number'){acc=e.webkitCompassAccuracy;mode='iOS 羅盤';return e.webkitCompassHeading}
  if(e.alpha==null||!(e.absolute||e.type=='deviceorientationabsolute'))return null;
  const r=Math.PI/180,a=e.alpha*r,b=(e.beta||0)*r,g=(e.gamma||0)*r,sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b),sg=Math.sin(g),cg=Math.cos(g);
- if(Math.abs(cb*cg)>.75){mode='平放：手机顶端＝向';return norm(Math.atan2(-sa*cb,ca*cb)/r)}
- mode='直立：镜头＝向';return norm(Math.atan2(-(cg*sa*sb+ca*sg),-(sa*sg-ca*cg*sb))/r)}
+ if(Math.abs(cb*cg)>.75){mode='平放：手機頂端＝向';return norm(Math.atan2(-sa*cb,ca*cb)/r)}
+ mode='直立：鏡頭＝向';return norm(Math.atan2(-(cg*sa*sb+ca*sg),-(sa*sg-ca*cg*sb))/r)}
 function onOri(e){const h=heading(e);if(h==null)return;
  if(!got){got=true;sx=Math.sin(h*Math.PI/180);sy=Math.cos(h*Math.PI/180);$('#lock').hidden=false;$('#back').hidden=false}
  if(locked)return;const k=.2;sx+=k*(Math.sin(h*Math.PI/180)-sx);sy+=k*(Math.cos(h*Math.PI/180)-sy);
@@ -91,28 +91,28 @@ function show(h){H=Math.round(h)%360;const z=(H+180)%360;
  $('#xiang').textContent=`${H}° ${DIR8[d8(H)]}`;$('#xiang2').textContent=`${mt(H)}山・${TRI[d8(H)]}方`;
  $('#zuo').textContent=`${z}° ${DIR8[d8(z)]}`;$('#zuo2').textContent=`${mt(z)}山・坐${mt(z)}向${mt(H)}`;
  $('#back').href=`${APP}#h${H}`;
- $('#msg').textContent=locked?'读数已锁定，可以拍照或带回 App。':`${mode}${acc!=null&&acc>=0?`・精度约 ±${Math.round(acc)}°`:''}${acc>20?'・请拿手机在空中画 8 字校准':''}・远离金属、磁铁与电器`}
-$('#start').addEventListener('click',async()=>{$('#msg').textContent='正在启动…';
+ $('#msg').textContent=locked?'讀數已鎖定，可以拍照或帶回 App。':`${mode}${acc!=null&&acc>=0?`・精度約 ±${Math.round(acc)}°`:''}${acc>20?'・請拿手機在空中畫 8 字校準':''}・遠離金屬、磁鐵與電器`}
+$('#start').addEventListener('click',async()=>{$('#msg').textContent='正在啟動…';
  const D=window.DeviceOrientationEvent;
  let denied=false;try{if(D&&typeof D.requestPermission=='function'){const p=await D.requestPermission();if(p!=='granted')denied=true}}catch(e){denied=true}
  addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri);
- if(denied)$('#msg').textContent='方位感应没有被允许。iPhone：设定 → Safari → 「动作与方向取用」打开，再重新整理。'
+ if(denied)$('#msg').textContent='方位感應沒有被允許。iPhone：設定 → Safari → 「動作與方向取用」開啟，再重新整理。'
  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#cam').srcObject=st;$('#shot').hidden=false}
- catch(e){$('#shot').hidden=true;if(got)$('#msg').textContent='相机没有开启（未授权），罗盘仍可使用。'}
+ catch(e){$('#shot').hidden=true;if(got)$('#msg').textContent='相機沒有開啟（未授權），羅盤仍可使用。'}
  $('#start').hidden=true;
- setTimeout(()=>{if(!got&&!denied)$('#msg').textContent='这支手机或浏览器没有提供方位感应器。iPhone 请用 Safari 打开；Android 请用 Chrome。'},3000)});
-$('#lock').addEventListener('click',()=>{locked=!locked;document.body.classList.toggle('locked',locked);$('#lock').textContent=locked?'解除锁定':'锁定读数';if(H!=null)show(H)});
+ setTimeout(()=>{if(!got&&!denied)$('#msg').textContent='這支手機或瀏覽器沒有提供方位感應器。iPhone 請用 Safari 開啟；Android 請用 Chrome。'},3000)});
+$('#lock').addEventListener('click',()=>{locked=!locked;document.body.classList.toggle('locked',locked);$('#lock').textContent=locked?'解除鎖定':'鎖定讀數';if(H!=null)show(H)});
 const pad=n=>String(n).padStart(2,'0');
 $('#shot').addEventListener('click',async()=>{const v=$('#cam');if(!v.videoWidth)return;const c=$('#cv');const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));
  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);const x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
  const now=new Date(),ts=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
  const line=H==null?`方位未知  ${ts}`:`向 ${H}° ${DIR8[d8(H)]} ${mt(H)}山  坐 ${(H+180)%360}° ${DIR8[d8(H+180)]}  ${ts}`;
- const fs=Math.round(c.width/26);x.fillStyle='rgba(184,34,30,.9)';x.fillRect(0,c.height-fs*1.9,c.width,fs*1.9);x.fillStyle='#fff';x.font=`900 ${fs}px "Noto Sans SC",sans-serif`;x.textBaseline='middle';x.fillText(line,fs*.6,c.height-fs*.95);
- const name=`罗盘_${H==null?'未知':H+'度'}_${H==null?'':DIR8[d8(H)]+'_'}${ts.replace(/[-: ]/g,'')}.jpg`;
+ const fs=Math.round(c.width/26);x.fillStyle='rgba(184,34,30,.9)';x.fillRect(0,c.height-fs*1.9,c.width,fs*1.9);x.fillStyle='#fff';x.font=`900 ${fs}px "Noto Sans TC",sans-serif`;x.textBaseline='middle';x.fillText(line,fs*.6,c.height-fs*.95);
+ const name=`羅盤_${H==null?'未知':H+'度'}_${H==null?'':DIR8[d8(H)]+'_'}${ts.replace(/[-: ]/g,'')}.jpg`;
  c.toBlob(async b=>{const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=name;a.innerHTML=`<img src="${url}" alt="">`;$('#gal').prepend(a);
   const f=new File([b],name,{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name=='AbortError')return}}
-  a.click();$('#msg').textContent=`已存：${name}（照片底部印有方位，汇入命理 App 会自动读出度数）`},'image/jpeg',.88)});
+  a.click();$('#msg').textContent=`已存：${name}（照片底部印有方位，匯入命理 App 會自動讀出度數）`},'image/jpeg',.88)});
 }
 </script>
 </body>
