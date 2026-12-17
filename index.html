@@ -18,6 +18,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 header{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:linear-gradient(#000c,#0000);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:center}
 header b{display:block;font:900 clamp(30px,9vw,44px)/1.05 "Noto Serif TC",serif}
 header small{color:#ffd6d0;font-size:14px}
+#intro{position:absolute;left:12px;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 8px);bottom:150px;overflow:auto;background:#140c0bf2;border:1px solid #fff3;border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.65}
+#intro h1{font:900 22px/1.3 "Noto Serif TC",serif;margin:0 0 8px}#intro ol{margin:0 0 10px;padding-left:1.4em}#intro li{margin-bottom:6px}#intro p{margin:0;color:#ffd6d0;font-size:15px}
+details.adv summary{font-size:14px;color:#ffd6d0;cursor:pointer;text-align:center}
 #msg{position:absolute;left:16px;right:16px;top:calc(max(12px,env(safe-area-inset-top)) + 96px);text-align:center;font-size:15px;color:#ffe9e5;text-shadow:0 1px 3px #000}
 footer{position:absolute;left:0;right:0;bottom:0;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000d);display:flex;flex-direction:column;gap:10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -28,9 +31,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #7fa8f0;outline-offset:2p
 label{display:flex;align-items:center;gap:8px;font-size:14px;color:#ffd6d0}
 input[type=range]{width:160px;accent-color:#b8221e}
 #gal{display:flex;gap:8px;overflow-x:auto;padding:2px}
-#gal a{flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;border:2px solid #fff6}
+#gal button{min-height:0;padding:0;flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;border:2px solid #fff6}
 #gal img{width:100%;height:100%;object-fit:cover}
 .locked header b{color:#ffd54a}
+#pv{position:fixed;inset:0;z-index:9;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#pv img{max-width:100%;max-height:52vh;border-radius:10px;border:2px solid #fff6;-webkit-touch-callout:default}
+#pv p{margin:0;text-align:center;color:#ffe9e5;font-size:15px;max-width:30em}
+#pv .big{font-size:18px;min-height:56px;padding:12px 24px}
 @media(prefers-reduced-motion:reduce){#rot{transition:none}}
 </style>
 </head>
@@ -42,17 +49,36 @@ input[type=range]{width:160px;accent-color:#b8221e}
   <div><small>向（鏡頭／手機頂端朝向）</small><b id="xiang">—</b><small id="xiang2">按下方「開始」</small></div>
   <div><small>坐（背後）</small><b id="zuo">—</b><small id="zuo2"></small></div>
  </header>
- <div id="msg">手機直立對著要量的方向（大門往外看），或平放讓頂端對準方向。</div>
+ <div id="msg" hidden></div>
+ <div id="intro">
+  <h1>量大門朝向，這樣做</h1>
+  <ol>
+   <li><b>站在大門口</b>，背對屋內、臉朝門外。</li>
+   <li>按下面紅色「<b>開始</b>」，手機問要不要允許「動作與方向」「相機」，都按<b>允許</b>。</li>
+   <li>手機<b>直立</b>拿在胸前，鏡頭對著門外（手機背面朝外）。</li>
+   <li>等上面的數字不再亂跳，按「<b>鎖定讀數</b>」。</li>
+   <li>想留紀錄，按中間<b>圓形紅鈕</b>拍一張大門，再按「存到照片相簿」。</li>
+   <li>最後按「<b>帶回命理 App</b>」，度數會自動填好。</li>
+  </ol>
+  <p>數字一直亂跳或差很多？離開鐵門、冰箱、喇叭一兩步，拿手機在空中畫幾次「8」字再量。</p>
+ </div>
  <footer>
   <div id="gal" aria-label="已拍照片"></div>
   <div class="row">
-   <button class="pri" id="start" type="button">開始（相機＋方位感應）</button>
+   <button class="pri" id="start" type="button" style="font-size:19px;min-height:56px;padding:12px 28px">開始</button>
    <button id="lock" type="button" hidden>鎖定讀數</button>
    <button id="shot" type="button" hidden aria-label="拍照並記下方位"></button>
    <a class="btn" id="back" hidden href="#">帶回命理 App</a>
   </div>
-  <div class="row"><label>偏差校正 <input type="range" id="off" min="-30" max="30" step="1" value="0"> <span id="offv">0°</span></label></div>
+  <details class="adv"><summary>進階：偏差校正（跟專業羅盤對照過才需要調）</summary><div class="row"><label>偏差校正 <input type="range" id="off" min="-30" max="30" step="1" value="0"> <span id="offv">0°</span></label></div></details>
  </footer>
+</div>
+<div id="pv" hidden role="dialog" aria-modal="true" aria-labelledby="pvt">
+ <p id="pvt"><b>照片拍好了</b></p>
+ <img id="pvimg" alt="剛拍的照片（底部印有方位）">
+ <div class="row"><button class="pri big" id="save" type="button">存到「照片」相簿</button></div>
+ <p id="pvhint">按上面的紅色按鈕，跳出選單後點「<b>儲存影像</b>」，照片就會進到手機的「照片」App。</p>
+ <div class="row"><button id="saveall" type="button" hidden></button><button id="more" type="button">繼續拍下一張</button></div>
 </div>
 <canvas id="cv" hidden></canvas>
 <script>
@@ -92,7 +118,7 @@ function show(h){H=Math.round(h)%360;const z=(H+180)%360;
  $('#zuo').textContent=`${z}° ${DIR8[d8(z)]}`;$('#zuo2').textContent=`${mt(z)}山・坐${mt(z)}向${mt(H)}`;
  $('#back').href=`${APP}#h${H}`;
  $('#msg').textContent=locked?'讀數已鎖定，可以拍照或帶回 App。':`${mode}${acc!=null&&acc>=0?`・精度約 ±${Math.round(acc)}°`:''}${acc>20?'・請拿手機在空中畫 8 字校準':''}・遠離金屬、磁鐵與電器`}
-$('#start').addEventListener('click',async()=>{$('#msg').textContent='正在啟動…';
+$('#start').addEventListener('click',async()=>{$('#intro').hidden=true;$('#msg').hidden=false;$('#msg').textContent='正在啟動…';
  const D=window.DeviceOrientationEvent;
  let denied=false;try{if(D&&typeof D.requestPermission=='function'){const p=await D.requestPermission();if(p!=='granted')denied=true}}catch(e){denied=true}
  addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri);
@@ -109,10 +135,19 @@ $('#shot').addEventListener('click',async()=>{const v=$('#cam');if(!v.videoWidth
  const line=H==null?`方位未知  ${ts}`:`向 ${H}° ${DIR8[d8(H)]} ${mt(H)}山  坐 ${(H+180)%360}° ${DIR8[d8(H+180)]}  ${ts}`;
  const fs=Math.round(c.width/26);x.fillStyle='rgba(184,34,30,.9)';x.fillRect(0,c.height-fs*1.9,c.width,fs*1.9);x.fillStyle='#fff';x.font=`900 ${fs}px "Noto Sans TC",sans-serif`;x.textBaseline='middle';x.fillText(line,fs*.6,c.height-fs*.95);
  const name=`羅盤_${H==null?'未知':H+'度'}_${H==null?'':DIR8[d8(H)]+'_'}${ts.replace(/[-: ]/g,'')}.jpg`;
- c.toBlob(async b=>{const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=name;a.innerHTML=`<img src="${url}" alt="">`;$('#gal').prepend(a);
-  const f=new File([b],name,{type:'image/jpeg'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name=='AbortError')return}}
-  a.click();$('#msg').textContent=`已存：${name}（照片底部印有方位，匯入命理 App 會自動讀出度數）`},'image/jpeg',.88)});
+ c.toBlob(b=>{const url=URL.createObjectURL(b);const it={f:new File([b],name,{type:'image/jpeg'}),url,saved:false};SH.unshift(it);
+  const a=document.createElement('button');a.type='button';a.setAttribute('aria-label','打開這張照片');a.innerHTML=`<img src="${url}" alt="">`;a.onclick=()=>openPv(it);$('#gal').prepend(a);openPv(it)},'image/jpeg',.88)});
+const SH=[];let CUR=null;const canFile=f=>!!(navigator.canShare&&navigator.canShare({files:[f]}));
+function openPv(it){CUR=it;$('#pvimg').src=it.url;$('#pv').hidden=false;
+ const ok=canFile(it.f);$('#save').hidden=!ok;
+ $('#pvhint').innerHTML=ok?'按上面的紅色按鈕，跳出選單後點「<b>儲存影像</b>」，照片就會進到手機的「照片」App。':'<b>用手指長按上面的照片</b>，選「<b>加入「照片」</b>」（或「儲存影像」）就會存進相簿。';
+ const un=SH.filter(x=>!x.saved);$('#saveall').hidden=!(ok&&un.length>1);$('#saveall').textContent=`一次存全部未存的（${un.length} 張）`;$('#save').focus()}
+async function saveTo(list){try{await navigator.share({files:list.map(x=>x.f)});list.forEach(x=>x.saved=true);$('#pvhint').innerHTML='✅ 完成！可以到「照片」App 查看。照片底部印有方位，之後匯入命理 App 會自動讀出度數。'}
+ catch(e){if(e.name!='AbortError')$('#pvhint').innerHTML='這支手機不能直接存，請<b>長按上面的照片</b>，選「加入「照片」」。'}
+ const un=SH.filter(x=>!x.saved);$('#saveall').hidden=un.length<2;$('#saveall').textContent=`一次存全部未存的（${un.length} 張）`}
+$('#save').addEventListener('click',()=>saveTo([CUR]));
+$('#saveall').addEventListener('click',()=>saveTo(SH.filter(x=>!x.saved)));
+$('#more').addEventListener('click',()=>{$('#pv').hidden=true;$('#shot').focus()});
 }
 </script>
 </body>
