@@ -34,6 +34,9 @@ input[type=range]{width:160px;accent-color:#b8221e}
 #gal button{min-height:0;padding:0;flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;border:2px solid #fff6}
 #gal img{width:100%;height:100%;object-fit:cover}
 .locked header b{color:#ffd54a}
+#clock{position:absolute;left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + 130px);text-align:center;font:900 clamp(40px,14vw,72px)/1 ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 2px 6px #000}
+#clock small{display:block;font:700 18px/1.4 "Noto Sans TC",sans-serif;color:#ff8a80}
+.recing #rec{background:#b8221e;border-color:#b8221e}
 #pv{position:fixed;inset:0;z-index:9;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 #pv img{max-width:100%;max-height:52vh;border-radius:10px;border:2px solid #fff6;-webkit-touch-callout:default}
 #pv p{margin:0;text-align:center;color:#ffe9e5;font-size:15px;max-width:30em}
@@ -50,6 +53,7 @@ input[type=range]{width:160px;accent-color:#b8221e}
   <div><small>坐（背後）</small><b id="zuo">—</b><small id="zuo2"></small></div>
  </header>
  <div id="msg" hidden></div>
+ <div id="clock" hidden></div>
  <div id="intro">
   <h1>量大門朝向，這樣做</h1>
   <ol>
@@ -70,6 +74,7 @@ input[type=range]{width:160px;accent-color:#b8221e}
    <button id="shot" type="button" hidden aria-label="拍照並記下方位"></button>
    <a class="btn" id="back" hidden href="#">帶回命理 App</a>
   </div>
+  <div class="row"><button id="rec" type="button" hidden>🎥 錄影方位紀錄（配另一支手機錄影）</button><button id="mark" type="button" hidden>📍 標記這裡</button></div>
   <details class="adv"><summary>進階：偏差校正（跟專業羅盤對照過才需要調）</summary><div class="row"><label>偏差校正 <input type="range" id="off" min="-30" max="30" step="1" value="0"> <span id="offv">0°</span></label></div></details>
  </footer>
 </div>
@@ -109,7 +114,7 @@ function heading(e){
  if(Math.abs(cb*cg)>.75){mode='平放：手機頂端＝向';return norm(Math.atan2(-sa*cb,ca*cb)/r)}
  mode='直立：鏡頭＝向';return norm(Math.atan2(-(cg*sa*sb+ca*sg),-(sa*sg-ca*cg*sb))/r)}
 function onOri(e){const h=heading(e);if(h==null)return;
- if(!got){got=true;sx=Math.sin(h*Math.PI/180);sy=Math.cos(h*Math.PI/180);$('#lock').hidden=false;$('#back').hidden=false}
+ if(!got){got=true;sx=Math.sin(h*Math.PI/180);sy=Math.cos(h*Math.PI/180);$('#lock').hidden=false;$('#back').hidden=false;$('#rec').hidden=false}
  if(locked)return;const k=.2;sx+=k*(Math.sin(h*Math.PI/180)-sx);sy+=k*(Math.cos(h*Math.PI/180)-sy);
  show(norm(Math.atan2(sx,sy)*180/Math.PI+(screen.orientation&&screen.orientation.angle||0)+OFF))}
 function show(h){H=Math.round(h)%360;const z=(H+180)%360;
@@ -129,6 +134,21 @@ $('#start').addEventListener('click',async()=>{$('#intro').hidden=true;$('#msg')
  setTimeout(()=>{if(!got&&!denied)$('#msg').textContent='這支手機或瀏覽器沒有提供方位感應器。iPhone 請用 Safari 開啟；Android 請用 Chrome。'},3000)});
 $('#lock').addEventListener('click',()=>{locked=!locked;document.body.classList.toggle('locked',locked);$('#lock').textContent=locked?'解除鎖定':'鎖定讀數';if(H!=null)show(H)});
 const pad=n=>String(n).padStart(2,'0');
+let LOG=null,LT=null,MK=0;
+const hms=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+function tick(){if(!LOG)return;const now=new Date(),sec=Math.round((now-LOG.t0)/100)/10;if(H!=null)LOG.rows.push([now.getTime(),sec,H,'']);
+ $('#clock').innerHTML=`${hms(now)}<small>● 紀錄中 ${Math.floor(sec/60)}:${pad(Math.floor(sec%60))}・${H==null?'—':H+'° '+DIR8[d8(H)]}・已標記 ${MK} 處</small>`}
+$('#rec').addEventListener('click',async()=>{
+ if(!LOG){LOG={t0:new Date(),rows:[]};MK=0;$('#clock').hidden=false;$('#mark').hidden=false;document.body.classList.add('recing');$('#rec').textContent='⏹ 停止並存下紀錄';
+  $('#msg').textContent='開始了！先用另一支手機「拍這個畫面 2 秒」（對時用），再照平常錄影。兩支手機鏡頭朝同一個方向一起移動。';LT=setInterval(tick,500);tick();return}
+ clearInterval(LT);const L=LOG;LOG=null;$('#clock').hidden=true;$('#mark').hidden=true;document.body.classList.remove('recing');$('#rec').textContent='🎥 錄影方位紀錄（配另一支手機錄影）';
+ const t0=L.t0,ts=`${t0.getFullYear()}${pad(t0.getMonth()+1)}${pad(t0.getDate())}_${pad(t0.getHours())}${pad(t0.getMinutes())}${pad(t0.getSeconds())}`;
+ const csv='\ufeff時間,開始後秒數,方位度,方位,標記\n'+L.rows.map(r=>{const d=new Date(r[0]);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${hms(d)}.${String(d.getMilliseconds()).padStart(3,'0')},${r[1]},${r[2]},${DIR8[d8(r[2])]},${r[3]}`}).join('\n');
+ const name=`方位紀錄_${ts}.csv`;try{localStorage.setItem('cc_lastlog',csv.slice(0,400000))}catch(e){}
+ const f=new File([csv],name,{type:'text/csv'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});$('#msg').textContent=`紀錄已分享：${name}（${L.rows.length} 筆）。把它和影片一起傳給 Claude。`;return}catch(e){}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();$('#msg').textContent=`紀錄已下載：${name}（${L.rows.length} 筆），在手機的「下載」資料夾。把它和影片一起傳給 Claude。`});
+$('#mark').addEventListener('click',()=>{if(!LOG||H==null)return;MK++;const now=new Date();LOG.rows.push([now.getTime(),Math.round((now-LOG.t0)/100)/10,H,'標記'+MK]);tick()});
 $('#shot').addEventListener('click',async()=>{const v=$('#cam');if(!v.videoWidth)return;const c=$('#cv');const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));
  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);const x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
  const now=new Date(),ts=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
